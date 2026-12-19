@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE IMPOSTER — Gamified Teamwork &amp; Contribution Platform</title>
+  <meta name="description"
+    content="Four members. One deadline. Three excuses. One overworked human. A retro-futuristic gamified college project teamwork & contribution tracker." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/views.css" />
+</head>
+
+<body>
+  <!-- Animated Arcade Boot Screen -->
+  <div id="boot-screen" class="boot-screen" role="status" aria-live="polite">
+    <div class="boot-card">
+      <div class="boot-logo">
+        <span class="boot-mask" aria-hidden="true">🎭</span>
+        <span class="pixel-title">THE IMPOSTER</span>
+      </div>
+      <div class="boot-console" id="boot-console">
+        <div class="boot-line">&gt; BOOTING CAMPUS_LAB_OS v2.6...</div>
+      </div>
+      <div class="boot-bar-wrap">
+        <div class="boot-bar" id="boot-bar"></div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="boot-skip-btn">SKIP INTRO [ESC]</button>
+    </div>
+  </div>
+
+  <!-- Persistent Interactive 2D Pixel-Art College Computer Lab Canvas -->
+  <canvas id="lab-canvas" aria-label="Interactive pixel-art college computer laboratory environment"></canvas>
+  <div class="lab-vignette" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Tooltip for Interactive Lab Objects & Characters -->
+  <div id="lab-tooltip" class="lab-tooltip" role="tooltip" hidden></div>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell" data-view="home">
+    <!-- Top HUD Bar -->
+    <header class="hud-bar" id="hud-bar">
+      <div class="hud-left">
+        <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu"
+          aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </button>
+        <button type="button" class="brand-chip" data-nav="home" aria-label="Go to Home">
+          <span class="brand-icon" aria-hidden="true">🎭</span>
+          <span class="brand-text">THE IMPOSTER</span>
+        </button>
+        <div class="hud-deadline-pill" id="hud-deadline-pill" title="Click to jump to Mission Control"
+          data-nav="mission">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span class="hud-label">DEADLINE</span>
+          <strong id="hud-countdown">--D --:--:--</strong>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-xp-pill" title="Team Level & XP — Click for Hall of Fame" data-nav="hall">
+          <span class="xp-lvl" id="hud-level">LVL 1</span>
+          <div class="xp-track">
+            <div class="xp-fill" id="hud-xp-fill"></div>
+          </div>
+          <span class="xp-num" id="hud-xp-text">0 XP</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <label class="actor-switcher" title="Simulate acting as any teammate on this device">
+          <span class="actor-label">PLAYING AS</span>
+          <select id="acting-member-select" aria-label="Select acting team member"></select>
+        </label>
+        <button type="button" class="story-pill-btn" id="toggle-lab-peek"
+          title="Hide UI and watch the full live lab story (H)" aria-pressed="false"
+          aria-label="Watch background story">
+          <span aria-hidden="true">🎬</span>
+          <span>STORY MODE</span>
+        </button>
+        <button type="button" class="icon-btn" id="open-login-btn" title="Login / Switch Character"
+          aria-label="Login or switch character">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="toggle-mute" title="Toggle sound effects" aria-pressed="false"
+          aria-label="Toggle sound effects">
+          <svg id="mute-icon-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="mute-icon-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+            stroke-width="2" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="toggle-motion" title="Reduce motion" aria-pressed="false"
+          aria-label="Toggle reduced motion">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 3" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Game-Style Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-team-box" data-nav="lobby" role="button" tabindex="0">
+        <div class="team-badge" id="sidebar-team-code">IMP-2026</div>
+        <div class="team-meta">
+          <div class="team-name" id="sidebar-team-name">CTRL+ALT+SURVIVE</div>
+          <div class="team-sub" id="sidebar-team-sub">4 crew • Active</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button type="button" class="nav-item active" data-nav="home">
+          <span class="nav-ico" aria-hidden="true">🏠</span>
+          <span class="nav-txt">Home</span>
+          <span class="nav-key">1</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="lobby">
+          <span class="nav-ico" aria-hidden="true">👾</span>
+          <span class="nav-txt">Team Lobby</span>
+          <span class="nav-key">2</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="mission">
+          <span class="nav-ico" aria-hidden="true">🎯</span>
+          <span class="nav-txt">Mission Control</span>
+          <span class="nav-badge" id="nav-badge-tasks">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="chaos">
+          <span class="nav-ico" aria-hidden="true">⚡</span>
+          <span class="nav-txt">Chaos Mode</span>
+          <span class="nav-key">4</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="evidence">
+          <span class="nav-ico" aria-hidden="true">📁</span>
+          <span class="nav-txt">Proof of Work</span>
+          <span class="nav-badge badge-cyan" id="nav-badge-proofs">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="contributions">
+          <span class="nav-ico" aria-hidden="true">📊</span>
+          <span class="nav-txt">Contribution Tracker</span>
+          <span class="nav-key">6</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="investigation">
+          <span class="nav-ico" aria-hidden="true">🔍</span>
+          <span class="nav-txt">Investigation Room</span>
+          <span class="nav-badge badge-red">!</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="hall">
+          <span class="nav-ico" aria-hidden="true">🏆</span>
+          <span class="nav-txt">Hall of Fame</span>
+          <span class="nav-key">8</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="wrapped">
+          <span class="nav-ico" aria-hidden="true">🎧</span>
+          <span class="nav-txt">Project Wrapped</span>
+          <span class="nav-key">9</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status-row">
+          <span>☕ Caffeine</span>
+          <div class="mini-bar">
+            <div id="caffeine-fill" class="mini-fill fill-green" style="width:62%"></div>
+          </div>
+          <strong id="caffeine-num">62%</strong>
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs btn-block" id="open-settings-btn">⚙ Settings &amp; Demo
+          Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic View Viewport -->
+    <main class="view-viewport" id="view-viewport" tabindex="-1">
+      <div id="view-container" class="view-container"></div>
+    </main>
+
+    <!-- Floating Virtual Lab Camera Controls -->
+    <div class="camera-dock" id="camera-dock" aria-label="Virtual laboratory camera controls">
+      <div class="camera-zones">
+        <button type="button" class="cam-chip active" data-cam="center" title="Center Lab">LAB</button>
+        <button type="button" class="cam-chip" data-cam="left" title="Whiteboard &amp; Bookshelves">BOARD</button>
+        <button type="button" class="cam-chip" data-cam="board" title="Deadline Countdown Board">CLOCK</button>
+        <button type="button" class="cam-chip" data-cam="right" title="Coffee &amp; Vending Corner">COFFEE</button>
+        <button type="button" class="cam-chip" data-cam="server" title="Server Rack &amp; Evidence Desk">DESK</button>
+      </div>
+      <div class="camera-arrows">
+        <button type="button" class="cam-btn" data-pan="left" aria-label="Pan left">◀</button>
+        <button type="button" class="cam-btn" data-pan="up" aria-label="Pan up">▲</button>
+        <button type="button" class="cam-btn" data-pan="down" aria-label="Pan down">▼</button>
+        <button type="button" class="cam-btn" data-pan="right" aria-label="Pan right">▶</button>
+        <button type="button" class="cam-btn" data-cam="reset" title="Reset camera" aria-label="Reset camera">↺</button>
+      </div>
+      <label class="glass-slider-wrap" title="Adjust foreground glass transparency to see more of the lab">
+        <span>GLASS</span>
+        <input id="glass-alpha-slider" type="range" min="8" max="78" value="28"
+          aria-label="Adjust glass panel opacity" />
+      </label>
+      <span class="camera-hint">Drag or WASD to pan</span>
+    </div>
+
+    <!-- Story Mode Overlay (shown when watching ONLY the live background story) -->
+    <div id="story-narration-pill" class="story-narration-pill" hidden aria-live="polite">
+      <span class="story-live-dot" aria-hidden="true"></span>
+      <span class="story-scene-tag" id="story-scene-tag">LAB FLOOR</span>
+      <span class="story-narration-text" id="story-narration-text">Watching the college computer lab live...</span>
+    </div>
+
+    <div id="story-mode-bar" class="story-mode-bar" hidden>
+      <button type="button" class="btn btn-cyan btn-xs" id="story-tour-btn" aria-pressed="true">⏸ PAUSE TOUR</button>
+      <button type="button" class="btn btn-ghost btn-xs" id="story-next-scene-btn">NEXT SCENE ▶</button>
+      <button type="button" class="btn btn-primary btn-xs" id="exit-peek-btn">✕ EXIT STORY [H]</button>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Quick mobile navigation">
+      <button type="button" data-nav="home" class="active"><span>🏠</span><small>Home</small></button>
+      <button type="button" data-nav="lobby"><span>👾</span><small>Lobby</small></button>
+      <button type="button" data-nav="mission"><span>🎯</span><small>Tasks</small></button>
+      <button type="button" data-nav="chaos"><span>⚡</span><small>Chaos</small></button>
+      <button type="button" data-nav="investigation"><span>🔍</span><small>Investigate</small></button>
+      <button type="button" data-nav="wrapped"><span>🎧</span><small>Wrapped</small></button>
+    </nav>
+  </div>
+
+  <!-- Sidebar mobile backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+  <!-- Reusable Accessible Modal Overlay -->
+  <div id="modal-root" class="modal-root" hidden>
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog" id="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Modal</h2>
+        <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer" hidden></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Dramatic Event Flash Overlay -->
+  <div id="screen-flash" class="screen-flash" aria-hidden="true"></div>
+
+  <!-- Supabase Library -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Supabase Connection -->
+  <script defer src="js/supabase.js"></script>
+
+  <!-- Existing App Scripts -->
+  <script defer src="js/data.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/state.js"></script>
+  <script defer src="js/canvas-lab.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/views-core.js"></script>
+  <script defer src="js/views-game.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+
+</html>
